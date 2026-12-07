@@ -22,6 +22,7 @@
 #include "rendering/normal_map.hpp"
 #include "rendering/m2_track_sampler.hpp"
 #include "rendering/animation/animation_ids.hpp"
+#include "rendering/animation/weapon_anim_select.hpp"
 #include "rendering/animation/sequence_variation.hpp"
 #include "rendering/animation/anim_selection.hpp"
 #include "rendering/corpse_settle.hpp"
@@ -2550,6 +2551,13 @@ uint32_t CharacterRenderer::upperBodyAnimId(uint32_t instanceId) const {
     const auto& seqs = inst.cachedModel->data.sequences;
     if (seq < 0 || seq >= static_cast<int>(seqs.size())) return 0;
     return seqs[seq].id;
+}
+
+bool CharacterRenderer::playsWeaponsAwayAnimation(uint32_t instanceId) const {
+    auto it = instances.find(instanceId);
+    if (it == instances.end()) return false;
+    return anim::animPutsWeaponsAway(it->second.currentAnimationId) ||
+           anim::animPutsWeaponsAway(upperBodyAnimId(instanceId));
 }
 
 bool CharacterRenderer::upperBodyAnimHasEvent(uint32_t instanceId, uint32_t eventTag) const {

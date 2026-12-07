@@ -953,6 +953,8 @@ uint8_t EntitySpawner::presentedSheathState(uint64_t guid, uint32_t instanceId) 
     uint32_t anim = 0;
     float t = 0.0f, d = 0.0f;
     if (!cr->getAnimationState(instanceId, anim, t, d)) return server;
+    // A cast on the upper body over a run puts them away as one standing does.
+    if (cr->playsWeaponsAwayAnimation(instanceId)) return 0;
     auto shown = unitSheathAttached_.find(guid);
     const uint8_t was = shown != unitSheathAttached_.end() ? std::min<uint8_t>(shown->second, 2) : server;
     // The dead have no target: the stock client drops it with the death.
@@ -1117,7 +1119,23 @@ void EntitySpawner::syncUnitSheath(uint64_t guid, uint32_t instanceId) {
     }
 
     const uint8_t state = presentedSheathState(guid, instanceId);
-    if (state == it->second) return;
+    const bool animAway = cr->playsWeaponsAwayAnimation(instanceId);
+    if (state == it->second) {
+        if (!animAway) unitSheathAnimAway_.erase(guid);
+        return;
+    }
+
+    // Put away by the animation (a cast, a swim, a ride, a loot), or back
+    // from that: at once, with no reach. The arms are the animation's - a
+    // Sheath reach over a cast's hold took them off it - and the state
+    // changes with the animation itself (0x738180).
+    if ((state == 0 && animAway) || unitSheathAnimAway_.count(guid)) {
+        const auto items = unitWeaponItems(guid);
+        attachUnitWeapons(guid, instanceId, currentDisplays(items), items);
+        if (state == 0 && animAway) unitSheathAnimAway_.insert(guid);
+        else unitSheathAnimAway_.erase(guid);
+        return;
+    }
 
     // Start the reach: Sheath (89) to the back, HipSheath (90) to the hip,
     // each arm reaching for its own hand's item, on the upper body only so

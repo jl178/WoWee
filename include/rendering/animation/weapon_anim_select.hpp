@@ -353,6 +353,16 @@ inline bool isCombatMoveBehavior(uint32_t b) {
 inline bool isRangedShotBehavior(uint32_t b) {
     return b == ATTACK_BOW || b == ATTACK_RIFLE || (b >= 105 && b <= 112);
 }
+/// Whether an animation puts the weapons away whatever the sheath state
+/// (WeaponFlags 0x04): the spell casts, swimming, mounted, loot, chairs.
+/// Their arms are posed for empty hands - a cast's hold opens them, palms
+/// out - so a weapon left in the hand floats in front of the unit. The
+/// weapons go to their sheath points for the animation's length, at once,
+/// with no reach (the arms are the animation's), and back after it.
+inline bool animPutsWeaponsAway(uint32_t anim) {
+    return anim != 0 && (dbcWeaponFlags(anim) & ANIM_WF_PUT_AWAY_ALWAYS) != 0;
+}
+
 inline SheathState presentedSheath(SheathState server, SheathState shown, uint32_t anim,
                                    bool hasAttackTarget) {
     const uint32_t wf = dbcWeaponFlags(anim);

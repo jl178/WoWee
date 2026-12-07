@@ -311,6 +311,10 @@ public:
     /// The animation id the upper-body overlay plays, 0 when none (a test
     /// hook's view of the layering).
     [[nodiscard]] uint32_t upperBodyAnimId(uint32_t instanceId) const;
+    /// Whether what the instance plays, on the whole body or on the upper
+    /// body over a run, puts its weapons away (anim::animPutsWeaponsAway:
+    /// a spell cast, a swim stroke, mounted, loot).
+    [[nodiscard]] bool playsWeaponsAwayAnimation(uint32_t instanceId) const;
     /// Plays the rest of the whole-body animation at `speed` (1 = as authored);
     /// the next playAnimation starts at 1 again. The stock client slows a
     /// swing that missed to half speed from its blow (Wow.exe 0x735CC0).

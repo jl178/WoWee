@@ -682,6 +682,7 @@ void EntitySpawner::despawnPlayer(uint64_t guid) {
     onlinePlayerWeaponSlots_.erase(guid);
     unitSheathAttached_.erase(guid);
     unitSheathTransitions_.erase(guid);
+    unitSheathAnimAway_.erase(guid);
     unitCastHolds_.erase(guid);
     deadCreatureGuids_.erase(guid);
     creatureRenderPosCache_.erase(guid);

@@ -589,6 +589,9 @@ private:
     std::unordered_set<uint64_t> creatureVirtualItemUnits_;
     /// The sheath state each unit's weapons were last attached for.
     std::unordered_map<uint64_t, uint8_t> unitSheathAttached_;
+    /// Units whose weapons are put away only by the animation playing (a
+    /// cast): they come back at once, with no reach, when it ends.
+    std::unordered_set<uint64_t> unitSheathAnimAway_;
     /// Each casting unit's cast hold (see setUnitCastHold).
     std::unordered_map<uint64_t, uint32_t> unitCastHolds_;
     /// Attach a unit's three weapon-slot items where its sheath state puts

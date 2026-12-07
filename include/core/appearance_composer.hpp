@@ -115,6 +115,15 @@ public:
     /// Advance a reach in progress (the hand-off, the end, the queued
     /// request). Call every frame.
     void updateSheathReach();
+    /// Put the weapons away for as long as the character plays an animation
+    /// that puts them away (a spell cast, swimming, mounted, loot: see
+    /// anim::animPutsWeaponsAway) and back after it, as the stock client
+    /// shows them (0x738180); the sheath state itself, and the server's
+    /// copy, do not change. Call every frame.
+    void syncAnimationSheath();
+    /// Where the weapons are shown: put away by the sheath state or by the
+    /// animation playing.
+    [[nodiscard]] bool weaponsShownSheathed() const { return weaponsSheathed_ || animPutAway_; }
     /// Where the item in a hand is put away; NONE when the hand is empty.
     [[nodiscard]] rendering::SheathSpot sheathSpot(game::EquipSlot slot) const;
 
@@ -159,6 +168,8 @@ private:
     uint32_t cloakTextureSlotIndex_ = 0;
 
     bool weaponsSheathed_ = false;
+    // Put away by the animation playing (syncAnimationSheath).
+    bool animPutAway_ = false;
     // The Z reach in progress.
     bool sheathReachActive_ = false;
     bool sheathReachSwapped_ = false;

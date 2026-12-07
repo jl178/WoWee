@@ -598,6 +598,19 @@ void AppearanceComposer::updateSheathReach() {
     }
 }
 
+void AppearanceComposer::syncAnimationSheath() {
+    auto* cr = renderer_ ? renderer_->getCharacterRenderer() : nullptr;
+    const uint32_t instanceId = renderer_ ? renderer_->getNativeCharacterInstanceId() : 0;
+    const bool away = cr && instanceId != 0 && cr->playsWeaponsAwayAnimation(instanceId);
+    if (away == animPutAway_) return;
+    // A tool in the hand for a gather or a fishing cast, or the ranged
+    // weapon out for a shot, stays where its own path put it.
+    if (showingMiningPick_ || showingFishingPole_ || showingRanged_) return;
+    animPutAway_ = away;
+    // Already put away by the sheath state: nothing moves.
+    if (!weaponsSheathed_) loadEquippedWeapons();
+}
+
 rendering::SheathSpot AppearanceComposer::sheathSpot(game::EquipSlot slot) const {
     if (!gameHandler_) return rendering::SheathSpot::NONE;
     const auto& equipped = gameHandler_->getInventory().getEquipSlot(slot);
@@ -681,6 +694,9 @@ void AppearanceComposer::loadEquippedWeapons() {
     }
 
     bool rightHandFilled = false;
+    // Put away by the sheath state, or for the length of a cast (or a swim,
+    // a ride, a loot) by the animation playing.
+    const bool shownSheathed = weaponsShownSheathed();
 
     for (const auto& ws : weaponSlots) {
         const auto& equipSlot = inventory.getEquipSlot(ws.slot);
@@ -693,7 +709,7 @@ void AppearanceComposer::loadEquippedWeapons() {
 
         // Held by the inventory type; put away on the sheath point the item's
         // sheathe type names.
-        uint32_t attachmentId = weaponsSheathed_
+        uint32_t attachmentId = shownSheathed
             ? localSheathAttachment(entitySpawner_, ws.slot, equipSlot.item.itemId,
                                     equipSlot.item.inventoryType)
             : weaponAttachment(false, ws.slot, equipSlot.item.inventoryType);
@@ -748,7 +764,7 @@ void AppearanceComposer::loadEquippedWeapons() {
         // plain Back point, for a model without them, needs the layout.
         bool ok = charRenderer->attachWeapon(charInstanceId, attachmentId,
                                               weaponModel, weaponModelId, texturePath);
-        if (!ok && weaponsSheathed_ && isLegacyBackFallbackPoint(attachmentId)) {
+        if (!ok && shownSheathed && isLegacyBackFallbackPoint(attachmentId)) {
             attachmentId = kAttachBack;
             ok = charRenderer->attachWeapon(charInstanceId, attachmentId, weaponModel, weaponModelId,
                                             texturePath,
@@ -756,7 +772,7 @@ void AppearanceComposer::loadEquippedWeapons() {
         }
         if (ok) {
             LOG_INFO("Equipped weapon: ", m2Path, " at attachment ", attachmentId,
-                     weaponsSheathed_ ? " (sheathed)" : " (held)");
+                     shownSheathed ? " (sheathed)" : " (held)");
             charRenderer->setAttachmentParticleColor(charInstanceId, attachmentId, art.particleColorId);
             if (ws.slot == game::EquipSlot::MAIN_HAND) rightHandFilled = true;
             applyEnchantVisuals(charInstanceId, static_cast<int>(ws.slot), attachmentId,
@@ -800,13 +816,13 @@ void AppearanceComposer::loadEquippedWeapons() {
                     // weapons are not shown put away.
                     const bool hiddenAway = rangedSlot.item.inventoryType == game::InvType::THROWN ||
                                             rangedSlot.item.subclassName == "Wand";
-                    uint32_t rangedAttachment = weaponsSheathed_
+                    uint32_t rangedAttachment = shownSheathed
                         ? rangedSheathAttachment() : kAttachRightHand;
                     bool ok = false;
-                    if (!(weaponsSheathed_ && hiddenAway)) {
+                    if (!(shownSheathed && hiddenAway)) {
                         ok = charRenderer->attachWeapon(charInstanceId, rangedAttachment,
                                                         weaponModel, weaponModelId, texturePath);
-                        if (!ok && weaponsSheathed_) {
+                        if (!ok && shownSheathed) {
                             rangedAttachment = kAttachBack;
                             ok = charRenderer->attachWeapon(
                                 charInstanceId, rangedAttachment, weaponModel, weaponModelId,
@@ -817,7 +833,7 @@ void AppearanceComposer::loadEquippedWeapons() {
                     }
                     if (ok) {
                         LOG_INFO("Equipped ranged weapon: ", m2Path, " at attachment ",
-                                 rangedAttachment, weaponsSheathed_ ? " (sheathed)" : " (held)");
+                                 rangedAttachment, shownSheathed ? " (sheathed)" : " (held)");
                         charRenderer->setAttachmentParticleColor(charInstanceId, rangedAttachment,
                                                                  art.particleColorId);
                         applyEnchantVisuals(charInstanceId,

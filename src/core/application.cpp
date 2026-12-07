@@ -5273,7 +5273,11 @@ void Application::updateInGame(float deltaTime, const char*& updateCheckpoint) {
             // only the last counts.
             appearanceComposer_->toggleWeaponsSheathed();
         }
-        if (appearanceComposer_) appearanceComposer_->updateSheathReach();
+        if (appearanceComposer_) {
+            appearanceComposer_->updateSheathReach();
+            // A cast (a swim, a ride, a loot) puts the weapons away for its length.
+            appearanceComposer_->syncAnimationSheath();
+        }
     }
 
     inGameStep = "world update";

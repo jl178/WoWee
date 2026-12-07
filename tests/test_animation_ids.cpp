@@ -235,6 +235,17 @@ TEST_CASE("Weapons are shown by the stock sheath rules, not the byte alone", "[a
     REQUIRE(presentedSheath(S::RANGED, S::RANGED, anim::EMOTE_TALK, false) == S::UNARMED);
     REQUIRE(presentedSheath(S::RANGED, S::RANGED, anim::ATTACK_1H, false) == S::MELEE);
     REQUIRE(presentedSheath(S::UNARMED, S::RANGED, anim::STAND, false) == S::UNARMED);
+
+    // The cast's hold and release put a held staff away for their length
+    // (its open hands left it floating in front); a swing, a stance, an
+    // emote's own put-away and the upper body's empty slot (0) do not.
+    anim::setDbcWeaponRow(anim::READY_SPELL_OMNI, anim::ANIM_WF_PUT_AWAY_ALWAYS, anim::READY_SPELL_OMNI);
+    REQUIRE(anim::animPutsWeaponsAway(anim::READY_SPELL_OMNI));
+    REQUIRE(anim::animPutsWeaponsAway(anim::SPELL_CAST_DIRECTED));
+    REQUIRE_FALSE(anim::animPutsWeaponsAway(anim::STAND));
+    REQUIRE_FALSE(anim::animPutsWeaponsAway(anim::READY_1H));
+    REQUIRE_FALSE(anim::animPutsWeaponsAway(anim::EMOTE_TALK));
+    REQUIRE_FALSE(anim::animPutsWeaponsAway(0));
 }
 
 TEST_CASE("Combat animations follow the stock weapon tables", "[animation][combat]") {
